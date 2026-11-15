@@ -24,7 +24,37 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 /* Hoechstens so viele Korrekturen pro Verbindung, falls die Gegenseite ablehnt */
 #define MAX_PHY_FIXES 3
 
+/*
+ * Nach den PHY-Wechseln das kurze Intervall zum PC erneut anfragen
+ * (6 x 1,25 ms = 7,5 ms, wie CONFIG_BT_PERIPHERAL_PREF_*). Ueberschneidet sich
+ * die automatische Anfrage mit einem PHY-Wechsel, bleibt Windows sonst bei
+ * 15 ms. Die Messung hat genau das gezeigt.
+ */
+#define HOST_INTERVAL 6
+#define HOST_LATENCY 30
+#define HOST_TIMEOUT 400
+#define MAX_PARAM_REQUESTS 3
+
 static uint8_t phy_fixes[CONFIG_BT_MAX_CONN];
+
+static struct bt_conn *host_conn;
+static uint8_t param_requests;
+
+static void host_params_work_cb(struct k_work *work) {
+    struct bt_conn_info info;
+
+    if (host_conn == NULL || bt_conn_get_info(host_conn, &info) != 0 ||
+        info.le.interval <= HOST_INTERVAL || param_requests >= MAX_PARAM_REQUESTS) {
+        return;
+    }
+    param_requests++;
+
+    int ret = bt_conn_le_param_update(
+        host_conn, BT_LE_CONN_PARAM(HOST_INTERVAL, HOST_INTERVAL, HOST_LATENCY, HOST_TIMEOUT));
+    LOG_INF("PC-Intervall %u (x1,25 ms), fordere 7,5 ms an: %d", info.le.interval, ret);
+}
+
+static K_WORK_DELAYABLE_DEFINE(host_params_work, host_params_work_cb);
 
 static bool is_split_link(struct bt_conn *conn) {
     struct bt_conn_info info;
@@ -56,9 +86,29 @@ static void toucan_phy_connected(struct bt_conn *conn, uint8_t err) {
         return;
     }
     phy_fixes[bt_conn_index(conn)] = 0;
+
+    bool split = is_split_link(conn);
+    if (!split) {
+        if (host_conn != NULL) {
+            bt_conn_unref(host_conn);
+        }
+        host_conn = bt_conn_ref(conn);
+        param_requests = 0;
+        /* Fallback, falls kein PHY-Wechsel gemeldet wird */
+        k_work_reschedule(&host_params_work, K_SECONDS(3));
+    }
+
     /* Bevorzugung je Verbindung setzen; das automatische 2M von Zephyr folgt
      * danach und wird in toucan_phy_updated() korrigiert. */
-    request_phy(conn, is_split_link(conn));
+    request_phy(conn, split);
+}
+
+static void toucan_phy_disconnected(struct bt_conn *conn, uint8_t reason) {
+    if (conn == host_conn) {
+        k_work_cancel_delayable(&host_params_work);
+        bt_conn_unref(host_conn);
+        host_conn = NULL;
+    }
 }
 
 static void toucan_phy_updated(struct bt_conn *conn, struct bt_conn_le_phy_info *phy) {
@@ -68,12 +118,25 @@ static void toucan_phy_updated(struct bt_conn *conn, struct bt_conn_le_phy_info 
     LOG_INF("PHY %s: tx %u rx %u", split ? "Split" : "PC", phy->tx_phy, phy->rx_phy);
     if (phy->tx_phy != want || phy->rx_phy != want) {
         request_phy(conn, split);
+    } else if (!split) {
+        /* PC-Verbindung steht auf 1M: jetzt das kurze Intervall nachfordern */
+        k_work_reschedule(&host_params_work, K_MSEC(500));
+    }
+}
+
+static void toucan_param_updated(struct bt_conn *conn, uint16_t interval, uint16_t latency,
+                                 uint16_t timeout) {
+    if (conn == host_conn && interval > HOST_INTERVAL) {
+        /* Windows hat ein laengeres Intervall gesetzt: spaeter noch einmal fragen */
+        k_work_reschedule(&host_params_work, K_SECONDS(2));
     }
 }
 
 BT_CONN_CB_DEFINE(toucan_phy_conn_cb) = {
     .connected = toucan_phy_connected,
+    .disconnected = toucan_phy_disconnected,
     .le_phy_updated = toucan_phy_updated,
+    .le_param_updated = toucan_param_updated,
 };
 
 /*
