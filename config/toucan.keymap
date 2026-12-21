@@ -6,10 +6,17 @@
  * Toucan2-Keymap, abgeleitet von config/piantor_pro_bt.keymap.
  * Gleiche Tastenpositionen (3x6 + 3 Daumentasten pro Seite).
  * Unterschiede zur Piantor:
- *  - Ebene 4 ist die Maus-Ebene: Sie wird automatisch aktiv, solange das
- *    Trackpad beruehrt wird (siehe is_touching_processor in toucan.dtsi).
- *  - Ebene 5 (SYSTEM) mit Bluetooth, Bootloader und Studio-Unlock.
- *    Erreichbar ueber Ebene 1 + Ebene 2 gleichzeitig halten.
+ *  - MAUS-Ebene: automatisch aktiv, solange das Trackpad beruehrt wird
+ *    (siehe is_touching_processor in toucan.dtsi).
+ *  - SYSTEM-Ebene mit Bluetooth, Bootloader und Studio-Unlock.
+ *    Erreichbar ueber NUMBER + SYMBOL gleichzeitig halten.
+ *  - Mac-Modus: Auf Bluetooth-Profil 2 schaltet toucan_mac_mode.c die Ebene
+ *    MAC ein, auf allen anderen Profilen aus. Die Mac-Ebenen liegen jeweils
+ *    direkt ueber ihrer Windows-Ebene und enthalten nur die Abweichungen.
+ *
+ * Ebenen-Nummern (L_*) stehen in boards/shields/toucan/toucan_layers.h.
+ * Die Shield-Overlays werden vor der Keymap eingelesen, deshalb sind die
+ * Makros hier schon bekannt.
  */
 
 #include <behaviors.dtsi>
@@ -134,15 +141,186 @@
 
             mods = <(MOD_LCTL|MOD_RCTL)>;
         };
+
+        // Mac: dieselbe Fingerhaltung wie unter Windows. Die Strg-Taste sendet
+        // im Mac-Modus Cmd, deshalb loest Cmd+Ziffer die F-Taste aus.
+        // Mit Shift bleibt die Ziffer samt Cmd+Shift erhalten, damit
+        // Cmd+Shift+3/4/5 (Bildschirmfotos) weiter funktionieren.
+        mac_f1_cmd: mac_f1_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N1>, <&kp F1>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f1: mac_f1 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f1_cmd>, <&kp DE_N1>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mac_f2_cmd: mac_f2_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N2>, <&kp F2>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f2: mac_f2 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f2_cmd>, <&kp DE_N2>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mac_f3_cmd: mac_f3_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N3>, <&kp F3>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f3: mac_f3 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f3_cmd>, <&kp DE_N3>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mac_f4_cmd: mac_f4_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N4>, <&kp F4>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f4: mac_f4 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f4_cmd>, <&kp DE_N4>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mac_f5_cmd: mac_f5_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N5>, <&kp F5>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f5: mac_f5 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f5_cmd>, <&kp DE_N5>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mac_f6_cmd: mac_f6_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N6>, <&kp F6>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f6: mac_f6 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f6_cmd>, <&kp DE_N6>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mac_f7_cmd: mac_f7_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N7>, <&kp F7>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f7: mac_f7 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f7_cmd>, <&kp DE_N7>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mac_f8_cmd: mac_f8_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N8>, <&kp F8>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f8: mac_f8 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f8_cmd>, <&kp DE_N8>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mac_f9_cmd: mac_f9_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N9>, <&kp F9>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f9: mac_f9 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f9_cmd>, <&kp DE_N9>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        mac_f10_cmd: mac_f10_cmd {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DE_N0>, <&kp F10>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        mac_f10: mac_f10 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&mac_f10_cmd>, <&kp DE_N0>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+            keep-mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
     };
 
     // Ebene 1 + Ebene 2 gleichzeitig -> SYSTEM-Ebene
     conditional_layers {
         compatible = "zmk,conditional-layers";
 
+        // NUMBER + SYMBOL gleichzeitig -> SYSTEM-Ebene
         number_symbol_to_system {
-            if-layers = <1 2>;
-            then-layer = <5>;
+            if-layers = <L_NUMBER L_SYMBOL>;
+            then-layer = <L_SYSTEM>;
+        };
+
+        // Mac-Modus: zu jeder Ebene mit Abweichungen die Mac-Variante dazu
+        mac_number {
+            if-layers = <L_MAC L_NUMBER>;
+            then-layer = <L_MAC_NUMBER>;
+        };
+
+        mac_symbol {
+            if-layers = <L_MAC L_SYMBOL>;
+            then-layer = <L_MAC_SYMBOL>;
+        };
+
+        mac_extra1 {
+            if-layers = <L_MAC L_EXTRA1>;
+            then-layer = <L_MAC_EXTRA1>;
         };
     };
 
@@ -152,6 +330,14 @@
             #binding-cells = <0>;
             bindings = <&none>;
             label = "OPEN_TERMINAL";
+        };
+
+        // Mac: "~" ist Option+N und eine Tottaste. Mit Leertaste danach
+        // erscheint "~" sofort, wie unter Windows mit AltGr++.
+        mac_tilde: mac_tilde {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LA(N)>, <&kp SPACE>;
         };
     };
 
@@ -168,7 +354,21 @@
             //                    | GUI | LWR | SPC | ENT | RSE  | ALT |
 
             bindings = <
-&kp TAB  &kp DE_Q  &kp DE_W  &kp DE_E  &kp DE_R  &kp DE_T  &kp DE_Z  &kp DE_U  &kp DE_I  &kp DE_O  &kp DE_P  &kp DE_U_UMLAUT  &kp ESCAPE  &HML LEFT_ALT DE_A  &HML LCTRL S  &kp DE_D  &kp DE_F  &kp DE_G  &kp DE_H  &kp DE_J  &kp DE_K  &HMR RCTRL L  &HMR LEFT_ALT DE_O_UMLAUT  &kp DE_A_UMLAUT  &kp LEFT_SHIFT  &kp DE_Y  &kp DE_X  &kp DE_C  &kp DE_V  &kp DE_B  &kp DE_N  &kp DE_M  &kp DE_COMMA  &kp DE_DOT  &kp DE_MINUS  &kp RIGHT_SHIFT  &lt 1 BACKSPACE  &lt 2 SPACE  &lt 3 DELETE  &kp LWIN  &lt 2 ENTER  &mo 1
+&kp TAB  &kp DE_Q  &kp DE_W  &kp DE_E  &kp DE_R  &kp DE_T  &kp DE_Z  &kp DE_U  &kp DE_I  &kp DE_O  &kp DE_P  &kp DE_U_UMLAUT  &kp ESCAPE  &HML LEFT_ALT DE_A  &HML LCTRL S  &kp DE_D  &kp DE_F  &kp DE_G  &kp DE_H  &kp DE_J  &kp DE_K  &HMR RCTRL L  &HMR LEFT_ALT DE_O_UMLAUT  &kp DE_A_UMLAUT  &kp LEFT_SHIFT  &kp DE_Y  &kp DE_X  &kp DE_C  &kp DE_V  &kp DE_B  &kp DE_N  &kp DE_M  &kp DE_COMMA  &kp DE_DOT  &kp DE_MINUS  &kp RIGHT_SHIFT  &lt L_NUMBER BACKSPACE  &lt L_SYMBOL SPACE  &lt L_EXTRA1 DELETE  &kp LWIN  &lt L_SYMBOL ENTER  &mo L_NUMBER
+            >;
+        };
+
+        mac_layer {
+            display-name = "MAC";
+
+            // Nur aktiv im Mac-Modus (BT-Profil 2). Strg und Cmd getauscht,
+            // damit die Finger wie unter Windows liegen (Strg+C -> Cmd+C).
+            // |      |     | CMD |     |     |     |     |     |     | CMD |     |      |
+            //                    |     |     |     | CTRL|     |     |
+            // (CMD = Home-Row-Mod auf S bzw. L, CTRL = bisherige Win-Taste)
+
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &HML LGUI S  &trans  &trans  &trans  &trans  &trans  &trans  &HMR RGUI L  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp LCTRL  &trans  &trans
             >;
         };
 
@@ -186,6 +386,16 @@
             >;
         };
 
+        mac_number_layer {
+            display-name = "MAC NUM";
+
+            // MAC + NUMBER. Cmd+Ziffer -> F-Taste (Cmd+Shift+Ziffer bleibt Ziffer),
+            // Wort markieren mit Option+Shift+Pfeil, Pos1/Ende = Cmd+Pfeil.
+            bindings = <
+&trans  &mac_f1  &mac_f2  &mac_f3  &mac_f4  &mac_f5  &mac_f6  &mac_f7  &mac_f8  &mac_f9  &mac_f10  &trans  &trans  &trans  &trans  &kp LA(LS(LEFT))  &kp LA(LS(RIGHT))  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp LG(LEFT)  &trans  &trans  &kp LG(RIGHT)  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
         raise_layer {
             display-name = "SYMBOL";
 
@@ -200,10 +410,29 @@
             >;
         };
 
+        mac_symbol_layer {
+            display-name = "MAC SYM";
+
+            // MAC + SYMBOL. Deutsches Mac-Layout: @ | \ { } [ ] ~ ueber Option,
+            // ^ und < vertauscht (ISO-Tastatur am Mac), Stummschalten als Media-Taste.
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp LA(DE_N7)  &trans  &mac_tilde  &trans  &kp LA(DE_N5)  &kp LA(DE_N8)  &kp LA(DE_N9)  &kp LA(DE_N6)  &kp LA(LS(DE_N7))  &kp C_MUTE  &trans  &trans  &kp LA(DE_L)  &kp NON_US_BACKSLASH  &trans  &trans  &trans  &trans  &kp GRAVE  &kp LS(GRAVE)  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
         extra_layer_1 {
             display-name = "EXTRA 1";
             bindings = <
 &none  &none  &kp DE_N7  &kp DE_N8  &kp DE_N9  &none  &none  &kp DE_N7  &kp DE_N8  &kp DE_N9  &none  &kp LC(LS(ESCAPE))  &none  &none  &kp DE_N4  &kp DE_N5  &kp DE_N6  &none  &none  &kp DE_N4  &kp DE_N5  &kp DE_N6  &none  &none  &none  &none  &kp DE_N1  &kp DE_N2  &kp DE_N3  &kp DE_N0  &kp DE_N0  &kp DE_N1  &kp DE_N2  &kp DE_N3  &none  &none  &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        mac_extra1_layer {
+            display-name = "MAC EX1";
+
+            // MAC + EXTRA 1. Statt Strg+Shift+Esc (Task-Manager): Cmd+Option+Esc (Sofort beenden)
+            bindings = <
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp LG(LA(ESCAPE))  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
             >;
         };
 
@@ -221,11 +450,15 @@
         system_layer {
             display-name = "SYSTEM";
 
-            // Ebene 1 + Ebene 2 gleichzeitig halten.
-            // | BOOT  | BT0 | BT1 | BT2 | BT3 | BT4 |     |     |     |     |     | BOOT  |
+            // NUMBER + SYMBOL gleichzeitig halten.
+            // | BOOT  | BT0 | BT1 | MAC | BT3 | BT4 |     |     |     |     |     | BOOT  |
             // | BTCLR | USB | BLE |     |     |     |     |     |     |     |     | RESET |
             // | STUDIO|     |     |     |     |     |     |     |     |     |     | CLRALL|
             // BOOT links flasht die linke Haelfte, BOOT rechts die rechte.
+            // BT0-BT4 liegen auf Q W E R T. MAC (Taste E) = Profil 2: waehlt das
+            // Profil und schaltet den Mac-Modus ein (Strg/Cmd getauscht, Mac-Symbole,
+            // Mac-Gesten). Alle anderen Profile schalten ihn aus. Das macht
+            // toucan_mac_mode.c beim Profilwechsel und nach jedem Neustart.
 
             bindings = <
 &bootloader  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &trans  &trans  &trans  &trans  &trans  &bootloader  &bt BT_CLR  &out OUT_USB  &out OUT_BLE  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &sys_reset  &studio_unlock  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &bt BT_CLR_ALL  &trans  &trans  &trans  &trans  &trans  &trans

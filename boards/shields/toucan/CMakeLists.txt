@@ -1,0 +1,5 @@
+# Mac-Modus (Ebene L_MAC je nach Bluetooth-Profil), nur auf der linken Haelfte (Central)
+if(CONFIG_ZMK_BLE AND (NOT CONFIG_ZMK_SPLIT OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+  zephyr_library_include_directories(${CMAKE_SOURCE_DIR}/include)
+  zephyr_library_sources(toucan_mac_mode.c)
+endif()
