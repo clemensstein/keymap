@@ -166,6 +166,15 @@
         device = <&trackpad_split>;
         input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&zip_zoom_mapper>, <&is_touching_processor>, <&swipe_button_mapper>;
         // Overrides: der erste passende gewinnt.
+        // Mac-Modus + NUMBER/SYMBOL: wie "scroller", aber vertikal andersherum (ohne Y_INVERT)
+        mac_scroller {
+            layers = <L_MAC_NUMBER L_MAC_SYMBOL>;
+            input-processors = <
+                &zip_xy_to_scroll_mapper
+                &zip_scroll_scaler 1 20
+                &zip_scroll_transform INPUT_TRANSFORM_X_INVERT
+            >;
+        };
         scroller {
             layers = <L_NUMBER L_SYMBOL>;
             input-processors = <
@@ -175,10 +184,10 @@
                 &zip_scroll_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)
             >;
         };
-        // Mac-Modus: wie oben, nur Zoom und Wischgesten mit Mac-Kuerzeln
+        // Mac-Modus: wie oben, nur vertikales Scrollen umgedreht, Zoom und Wischgesten mit Mac-Kuerzeln
         mac {
             layers = <L_MAC>;
-            input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&mac_zoom_mapper>, <&is_touching_processor>, <&mac_swipe_button_mapper>;
+            input-processors = <&zip_xy_scaler 100 100>, <&zip_scroll_scaler 1 20>, <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>, <&mac_zoom_mapper>, <&is_touching_processor>, <&mac_swipe_button_mapper>;
         };
     };
 };
